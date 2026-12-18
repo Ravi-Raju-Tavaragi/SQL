@@ -53,6 +53,9 @@ where (Designation = 'Professor') or (ExperienceYears > 15);
 select FirstName, LastName, City from Students
 where (City != 'Bengaluru') and (City != 'Mysuru');
 
+select FirstName, LastName, City from Students
+where City NOT IN ('Bengaluru', 'Mysuru');
+
 -- Q8. [Complex] ECE (DeptId 3) and EEE (DeptId 4) want their students who have a CGPA below 6.5.
 --     Show FirstName, DeptId and CGPA. Run it with and without brackets. Why are the results different?
 --     Table: Students
@@ -61,7 +64,8 @@ where (City != 'Bengaluru') and (City != 'Mysuru');
 -- Q9. [Complex] Mentors must call two groups of students: everyone who is Inactive, and Active students
 --     with 2 or more backlogs. Show FirstName, Status and Backlogs in one query.
 --     Table: Students
-
+select FirstName, Status, Backlogs from Students
+where (Status = 'Inactive') or (Status = 'Active' and Backlogs >= 2);
 
 -- Q10. [Complex] Show the students who are NOT (from Karnataka AND admitted through CET).
 --      Write it once with NOT ( ... AND ... ), and once with OR and <>.
