@@ -92,7 +92,9 @@ where S.MentorId IS NULL;
 -- Q8. [Medium] How many students are there in each department? Show the department NAME (DeptName)
 --     and StudentCount, biggest department first.
 --     Tables: Departments, Students
-select * from Students;
+select * from Students
+where DeptId = 8 or DeptId = 9;
+
 select * from Departments;
 
 select D.DeptName, count(StudentId) as SCount from Departments D
@@ -100,6 +102,10 @@ LEFT JOIN Students S on D.DeptId = S.DeptId
 Group By D.DeptName
 order by SCount DESC
 
+select D.DeptName, count(*) as SCount from Departments D
+LEFT JOIN Students S on D.DeptId = S.DeptId
+Group By D.DeptName
+order by SCount DESC
 
 -- Q9. [Complex] Show the number of students in EVERY department (DeptCode and StudentCount), including departments
 --     that have no students, which must show 0. Why must you use COUNT(s.StudentId) and not COUNT(*)?
