@@ -62,19 +62,43 @@ where S.MentorId IS NULL
 -- Q5. [Medium] Show each student's FirstName, DeptCode and their mentor's first name (MentorName),
 --     using INNER JOIN for both joins. How many rows do you get, and who is missing compared with Q4?
 --     Tables: Departments, Students, Teachers
+select * from Students;
+select * from Teachers;
+select * from Departments;
 
+select S.FirstName, D.DeptCode, T.FirstName  from Students S
+INNER JOIN Teachers T on S.MentorId = T.TeacherId
+INNER JOIN Departments D on D.DeptId = S.DeptId
 
 -- Q6. [Medium] Which departments don't have any students yet? Show DeptCode and DeptName.
 --     Tables: Departments, Students
+select * from Students;
+select * from Departments;
 
+select D.DeptCode, D.DeptName from Departments D
+LEFT JOIN Students S on D.DeptId = S.DeptId
+where S.DeptId IS NULL;
 
 -- Q7. [Medium] Which teachers are not mentoring any student? Show their FirstName and Designation.
 --     Tables: Students, Teachers
+select * from Students;
+select * from Teachers;
+
+select T.FirstName, T.Designation from Teachers T
+LEFT JOIN Students S on T.TeacherId = S.MentorId
+where S.MentorId IS NULL;
 
 
 -- Q8. [Medium] How many students are there in each department? Show the department NAME (DeptName)
 --     and StudentCount, biggest department first.
 --     Tables: Departments, Students
+select * from Students;
+select * from Departments;
+
+select D.DeptName, count(StudentId) as SCount from Departments D
+LEFT JOIN Students S on D.DeptId = S.DeptId
+Group By D.DeptName
+order by SCount DESC
 
 
 -- Q9. [Complex] Show the number of students in EVERY department (DeptCode and StudentCount), including departments
@@ -139,7 +163,12 @@ where S.MentorId IS NULL
 -- HW8. [Medium] find the students who have no mentor.
 --      Show their FirstName and AdmissionYear.
 --      Tables: Students, Teachers
+select * from Students;
+select * from Teachers;
 
+select S.FirstName, S.AdmissionYear from Students S
+LEFT JOIN Teachers T on S.MentorId = T.TeacherId
+where S.MentorId IS NULL
 
 -- HW9. [Medium] Show each student's FirstName and DeptName, sorted by DeptName and then FirstName.
 --      Tables: Departments, Students
