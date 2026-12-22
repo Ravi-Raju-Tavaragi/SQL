@@ -16,22 +16,48 @@ GO
 
 -- Q1. [Simple] Show each student's FirstName, LastName and the name of their department (DeptName).
 --     Tables: Departments, Students
+select * from Students;
+select * from Departments;
+
+select FirstName, LastName, DeptName from Students S
+INNER JOIN Departments D
+on S.DeptId = D.DeptId
+
+select FirstName, LastName, DeptName from Students S
+LEFT JOIN Departments D
+on S.DeptId = D.DeptId
 
 
 -- Q2. [Simple] Show each teacher's FirstName, Designation and department code (DeptCode) using INNER JOIN.
 --     There are 23 teachers. Why do only 21 appear?
 --     Tables: Departments, Teachers
+select * from Teachers;
+select FirstName, Designation, DeptId from Teachers;
 
+select FirstName, Designation, DeptCode from Teachers T
+INNER JOIN Departments D
+on T.DeptId = D.DeptId
 
 -- Q3. [Simple] Show the FirstName and LastName of the students in the Mechanical Engineering department.
 --     Filter by the department NAME, not by DeptId.
 --     Tables: Departments, Students
+select * from Students;
+select * from Departments;
 
-
+select FirstName, LastName, DeptName from Students S
+INNER JOIN Departments D
+on S.DeptId = D.DeptId
+where DeptName = 'Mechanical Engineering'
 -- Q4. [Simple] Show every student's FirstName and their mentor's first name (in a column called MentorName).
 --     Students who don't have a mentor yet must still appear.
 --     Tables: Students, Teachers
+select * from Students;
+select * from Teachers;
 
+select * from Students S
+LEFT JOIN Teachers T
+on S.MentorId = T.TeacherId
+where S.MentorId IS NULL
 
 -- Q5. [Medium] Show each student's FirstName, DeptCode and their mentor's first name (MentorName),
 --     using INNER JOIN for both joins. How many rows do you get, and who is missing compared with Q4?
