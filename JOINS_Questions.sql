@@ -113,7 +113,7 @@ order by SCount DESC
 select * from Students;
 select * from Departments;
 
-select D.DeptCode, count(S.StudentId) as StudentCount from Departments D
+select D.DeptCode, count(S.DeptId) as StudentCount from Departments D
 LEFT JOIN Students S on D.DeptId = S.DeptId
 Group By D.DeptCode
 
@@ -121,17 +121,49 @@ select D.DeptCode, count(*) as StudentCount from Departments D
 LEFT JOIN Students S on D.DeptId = S.DeptId
 Group By D.DeptCode
 
+select D.DeptCode, count(S.DeptId) as StudentCount from Departments D
+INNER JOIN Students S on D.DeptId = S.DeptId
+Group By D.DeptCode
+
 -- Q10. [Complex] For every department, list its Active students (DeptCode, FirstName). Departments with no Active
 --      students must still appear. First put Status = 'Active' in the WHERE clause, then move it into the
 --      ON clause. Which version is correct, and why does the other one lose departments?
 --      Tables: Departments, Students
+select * from Students;
+select * from Departments;
+
+select D.DeptCode, S.FirstName  from Students S
+INNER JOIN Departments D on S.DeptId = D.DeptId
+where S.Status = 'Active'
+--where S.Status = 'INActive'
 
 
 -- Q11. [Complex] Show all teachers and all departments in one result: teacher FirstName and DeptCode.
 --      Include teachers who have no department AND departments that have no teacher .
 --      Which rows have NULLs, and why?
 --      Tables: Departments, Teachers
+select * from Departments;
+select * from Teachers;
 
+select T.FirstName, D.DeptCode from Teachers T
+INNER JOIN Departments D on T.DeptId = D.DeptId
+
+select T.FirstName, D.DeptCode from Teachers T
+LEFT JOIN Departments D on T.DeptId = D.DeptId
+where D.DeptId IS NULL
+
+
+--UNION ON TWO TABLES
+select T.FirstName, D.DeptCode from Teachers T
+LEFT JOIN Departments D on T.DeptId = D.DeptId
+union all
+select T.FirstName, D.DeptCode from Departments D
+LEFT JOIN Teachers T on D.DeptId = T.DeptId
+where T.DeptId IS NULL
+
+--FULL JOIN
+select T.FirstName, D.DeptCode from Teachers T
+FULL JOIN Departments D on T.DeptId = D.DeptId
 
 -- Q12. [Complex] The sports committee is planning an inter-department cricket league where every department plays
 --      every other department exactly once. List all the matches as Team1 and Team2 (DeptCode).
