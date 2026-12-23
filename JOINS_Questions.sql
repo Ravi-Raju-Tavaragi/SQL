@@ -110,7 +110,16 @@ order by SCount DESC
 -- Q9. [Complex] Show the number of students in EVERY department (DeptCode and StudentCount), including departments
 --     that have no students, which must show 0. Why must you use COUNT(s.StudentId) and not COUNT(*)?
 --     Tables: Departments, Students
+select * from Students;
+select * from Departments;
 
+select D.DeptCode, count(S.StudentId) as StudentCount from Departments D
+LEFT JOIN Students S on D.DeptId = S.DeptId
+Group By D.DeptCode
+
+select D.DeptCode, count(*) as StudentCount from Departments D
+LEFT JOIN Students S on D.DeptId = S.DeptId
+Group By D.DeptCode
 
 -- Q10. [Complex] For every department, list its Active students (DeptCode, FirstName). Departments with no Active
 --      students must still appear. First put Status = 'Active' in the WHERE clause, then move it into the
