@@ -169,7 +169,18 @@ FULL JOIN Departments D on T.DeptId = D.DeptId
 --      every other department exactly once. List all the matches as Team1 and Team2 (DeptCode).
 --      How many matches are there? (Hint: CROSS JOIN the Departments table with itself.)
 --      Table: Departments
+select * from Departments;
 
+select D.DeptName, D1.DeptName from Departments D
+CROSS JOIN Departments D1 
+where D.DeptId < D1.DeptId AND D.DeptId != D1.DeptId
+ORDER BY D.DeptName, D1.DeptName
+
+SELECT D.DeptCode AS Team1, D1.DeptCode AS Team2
+FROM Departments D
+CROSS JOIN Departments D1
+WHERE D.DeptId < D1.DeptId
+ORDER BY Team1, Team2;	
 
 
 /* ---------------------------------------------------------------------
