@@ -1,0 +1,215 @@
+/* =====================================================================
+   10. SUBQUERIES
+   Scalar subqueries, IN / NOT IN, EXISTS / NOT EXISTS, correlated subqueries,
+   subqueries in SELECT, derived tables (subquery in FROM), ALL
+   No window functions or CTEs yet: solve everything with subqueries.
+   Class questions : 12 (4 Simple, 4 Medium, 4 Complex)
+   Homework        : 25 (5 Simple, 10 Medium, 10 Complex)
+   Write your query below each question.
+   ===================================================================== */
+
+USE LMS;
+GO
+
+/* ---------------------------------------------------------------------
+   CLASS QUESTIONS
+   --------------------------------------------------------------------- */
+
+-- Q1. [Simple] Show the FirstName and CGPA of the students whose CGPA is higher than the average CGPA
+--     of all students.
+--     Table: Students
+select FirstName, CGPA from Students
+where CGPA > (select avg(CGPA) From Students);
+
+
+-- Q2. [Simple] Who is the highest-paid teacher? Show FirstName and Salary.
+--     Do it with a subquery: no TOP and no ORDER BY.
+--     Table: Teachers
+select FirstName, Salary from Teachers
+where Salary = (select max(Salary) from Teachers);
+
+-- Q3. [Simple] Show the FirstName and DeptId of the students whose department is in Block A.
+--     Use IN with a subquery on Departments (no JOIN).
+--     Tables: Departments, Students
+select * from Students;
+select * from Departments;
+
+select FirstName, DeptId from Students
+where DeptId IN (select DeptId from Departments where Block = 'A')
+
+-- Q4. [Simple] Show the FirstName of the students who have the same mentor as student 1001 (Faizan).
+--     Don't include Faizan himself.
+--     Table: Students
+
+
+-- Q5. [Medium] Which teachers are not mentoring any student? Show their FirstName.
+--     First try: WHERE TeacherId NOT IN (SELECT MentorId FROM Students)
+--     Why does it return 0 rows? Fix it in two ways: with IS NOT NULL inside the subquery,
+--     and with NOT EXISTS.
+--     Tables: Students, Teachers
+
+
+-- Q6. [Medium] Which departments have at least one teacher with more than 20 years of experience?
+--     Show DeptCode and DeptName. Use EXISTS.
+--     Tables: Departments, Teachers
+
+
+-- Q7. [Medium] Show every department's DeptName and how many students it has (StudentCount), using a
+--     subquery inside the SELECT list (no JOIN, no GROUP BY). Departments with no students must show 0.
+--     Tables: Departments, Students
+
+
+-- Q8. [Medium] Find the second-highest teacher salary (SecondHighest) using MAX and a subquery.
+--     No TOP, no OFFSET.
+--     Table: Teachers
+
+
+-- Q9. [Complex] Show the teachers who earn more than the average salary of their OWN department:
+--     FirstName, DeptId and Salary. (Hint: correlated subquery.) What happens to the teachers
+--     who have no department?
+--     Table: Teachers
+
+
+-- Q10. [Complex] Which departments have an average student CGPA higher than the college's overall average CGPA?
+--      Show DeptName and AvgCGPA, best first.
+--      Tables: Departments, Students
+
+
+-- Q11. [Complex] Which departments have more students than the average department?
+--      Step 1: write a query that counts students per department.
+--      Step 2: use it as a derived table (subquery in FROM) to get the average of those counts.
+--      Step 3: show DeptId and StudentCount for the departments above that average.
+--      (Count only departments that have students. Watch out for the INT average trap.)
+--      Table: Students
+
+
+-- Q12. [Complex] Find the teacher(s) with the 3rd-highest salary without TOP or OFFSET. For each teacher,
+--      count how many DISTINCT salaries are higher than theirs (correlated subquery).
+--      The 3rd highest has exactly 2 higher salaries. Show FirstName and Salary.
+--      Table: Teachers
+
+
+
+/* ---------------------------------------------------------------------
+   HOMEWORK
+   --------------------------------------------------------------------- */
+
+-- HW1. [Simple] Show the FirstName and ExperienceYears of the teachers whose experience is above the average
+--      experience of all teachers.
+--      Table: Teachers
+
+
+-- HW2. [Simple] Show the FirstName and LastName of the students in the 'Civil Engineering' department.
+--      Find the DeptId with a subquery (no JOIN).
+--      Tables: Departments, Students
+
+
+-- HW3. [Simple] Who is the lowest-paid teacher? Show FirstName and Salary. No TOP, no ORDER BY.
+--      Table: Teachers
+
+
+-- HW4. [Simple] Show the FirstName of the students whose mentor's Designation is 'Professor'.
+--      Use IN with a subquery on Teachers.
+--      Tables: Students, Teachers
+
+
+-- HW5. [Simple] Show the FirstName and LastName of the students admitted in the same year as student 1001.
+--      Table: Students
+
+
+-- HW6. [Medium] Which departments have no teachers at all? Show DeptCode and DeptName. Use NOT EXISTS.
+--      Tables: Departments, Teachers
+
+
+-- HW7. [Medium] Which departments have no students? Show DeptCode and DeptName, using NOT IN.
+--      Is NOT IN safe here? Check whether Students.DeptId can be NULL.
+--      Tables: Departments, Students
+
+
+-- HW8. [Medium] Show the FirstName and Designation of the teachers who mentor at least one Inactive student.
+--      Tables: Students, Teachers
+
+
+-- HW9. [Medium] Find the second-lowest teacher salary (SecondLowest) using MIN and a subquery.
+--      Table: Teachers
+
+
+-- HW10. [Medium] Show every teacher's FirstName and how many students they mentor (MenteeCount), using a
+--       subquery in the SELECT list. Teachers who mentor nobody must show 0.
+--       Tables: Students, Teachers
+
+
+-- HW11. [Medium] Show the FirstName of the students who are in the same department AND the same admission year
+--       as student 1001. Don't include student 1001.
+--       Table: Students
+
+
+-- HW12. [Medium] Which teachers earn more than Lakshmi? Show FirstName and Salary.
+--       Table: Teachers
+
+
+-- HW13. [Medium] Show each student's FirstName, CGPA and how far their CGPA is from the overall average CGPA
+--       (DiffFromAvg). Only students who have a CGPA.
+--       Table: Students
+
+
+-- HW14. [Medium] Which departments were established before the AIML department? Show DeptCode and EstablishedYear.
+--       Table: Departments
+
+
+-- HW15. [Medium] Show the FirstName and Backlogs of the students who have more backlogs than the average.
+--       Backlogs is a whole-number column: remember the AVG trap.
+--       Table: Students
+
+
+-- HW16. [Complex] Show the students whose CGPA is higher than the average CGPA of their OWN department:
+--       FirstName, DeptId and CGPA.
+--       Table: Students
+
+
+-- HW17. [Complex] Show the topper(s) of each department: FirstName, DeptId and CGPA of the students whose CGPA is
+--       the highest in their own department.
+--       Table: Students
+
+
+-- HW18. [Complex] Show every teacher's FirstName, Salary and the average salary of their own department
+--       (DeptAvgSalary), using a correlated subquery in the SELECT list.
+--       What do the teachers with no department show, and why?
+--       Table: Teachers
+
+
+-- HW19. [Complex] Which departments pay their teachers more on average than the college-wide average teacher salary?
+--       Show DeptId and AvgSalary.
+--       Table: Teachers
+
+
+-- HW20. [Complex] Which department has the most students? Show DeptId and StudentCount, without TOP or ORDER BY.
+--       (Hint: compare COUNT(*) with the MAX of the per-department counts from a derived table.)
+--       Table: Students
+
+
+-- HW21. [Complex] Find the student(s) with the 2nd-highest CGPA using the 'count the higher values' method
+--       (correlated subquery with COUNT(DISTINCT ...)). Show FirstName and CGPA.
+--       Table: Students
+
+
+-- HW22. [Complex] Which teachers have nobody reporting to them? Show FirstName and Designation.
+--       First try NOT IN (SELECT ReportsTo FROM Teachers) and explain the result. Then fix it.
+--       Table: Teachers
+
+
+-- HW23. [Complex] Show the FirstName and CGPA of the students whose CGPA is higher than EVERY student in the
+--       ECE department, using > ALL. Run it first as it is. Why do you get no rows?
+--       (Hint: some ECE students have no CGPA yet.) Then fix it.
+--       Tables: Departments, Students
+
+
+-- HW24. [Complex] Show every department's DeptName with its number of students (StudentCount) and number of
+--       teachers (TeacherCount) in one row, including 0s. Use two subqueries in the SELECT list.
+--       Why is this safer than joining Departments to both Students and Teachers?
+--       Tables: Departments, Students, Teachers
+
+
+-- HW25. [Complex] Find the students who share their CGPA with at least one other student.
+--       Show FirstName and CGPA, sorted by CGPA (highest first). Use EXISTS.
+--       Table: Students
