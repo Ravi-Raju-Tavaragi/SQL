@@ -189,34 +189,59 @@ ORDER BY Team1, Team2;
 
 -- HW1. [Simple] Show each teacher's FirstName, LastName and the name of their department (DeptName).
 --      Tables: Departments, Teachers
-
+SELECT T.FirstName, T.LastName, D.DeptName
+FROM Teachers T
+INNER JOIN Departments D
+ON T.DeptCode = D.DeptCode;
 
 -- HW2. [Simple] Show each student's StudentId, FirstName and department code (DeptCode).
 --      Tables: Departments, Students
-
+SELECT S.StudentId, S.FirstName, D.DeptCode
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode;
 
 -- HW3. [Simple] Show the FirstName and LastName of the students in the Civil Engineering department.
 --      Filter by the department name.
 --      Tables: Departments, Students
-
+SELECT S.FirstName, S.LastName
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode
+WHERE D.DeptName = 'Civil Engineering';
 
 -- HW4. [Simple] Show the FirstName and DeptCode of the teachers whose department is in Block A.
 --      Tables: Departments, Teachers
-
+SELECT T.FirstName, D.DeptCode
+FROM Teachers T
+INNER JOIN Departments D
+ON T.DeptCode = D.DeptCode
+WHERE D.Block = 'A';
 
 -- HW5. [Simple] Show every teacher's FirstName and DeptCode, including the teachers who don't belong to a department.
 --      Tables: Departments, Teachers
-
+SELECT T.FirstName, T.DeptCode
+FROM Teachers T
+LEFT JOIN Departments D
+ON T.DeptCode = D.DeptCode;
 
 -- HW6. [Medium] Mentors are following up with Inactive students. Show each Inactive student's FirstName and
 --      their mentor's email (MentorEmail). Only students who have a mentor.
 --      Tables: Students, Teachers
-
+SELECT S.FirstName, T.Email AS MentorEmail
+FROM Students S
+INNER JOIN Teachers T
+ON S.MentorId = T.TeacherId
+WHERE S.Status = 'Inactive';
 
 -- HW7. [Medium] Show the students whose mentor is an Assistant Professor: student FirstName and mentor FirstName
 --      (MentorName).
 --      Tables: Students, Teachers
-
+SELECT S.FirstName, T.FirstName AS MentorName
+FROM Students S
+INNER JOIN Teachers T
+ON S.MentorId = T.TeacherId
+WHERE T.Designation = 'Assistant Professor';
 
 -- HW8. [Medium] find the students who have no mentor.
 --      Show their FirstName and AdmissionYear.
@@ -230,79 +255,162 @@ where S.MentorId IS NULL
 
 -- HW9. [Medium] Show each student's FirstName and DeptName, sorted by DeptName and then FirstName.
 --      Tables: Departments, Students
-
+SELECT S.FirstName, D.DeptName
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode
+ORDER BY D.DeptName ASC, S.FirstName ASC;
 
 -- HW10. [Medium] How many teachers does each department have? Show DeptName and TeacherCount
 --       (only departments that have teachers).
 --       Tables: Departments, Teachers
-
+SELECT D.DeptName, COUNT(T.TeacherId) AS TeacherCount
+FROM Departments D
+INNER JOIN Teachers T
+ON D.DeptCode = T.DeptCode
+GROUP BY D.DeptName;
 
 -- HW11. [Medium] Show the average CGPA of each department by name (DeptName and AvgCGPA), best first.
 --       Tables: Departments, Students
-
+SELECT D.DeptName, AVG(S.CGPA) AS AvgCGPA
+FROM Departments D
+INNER JOIN Students S
+ON D.DeptCode = S.DeptCode
+GROUP BY D.DeptName
+ORDER BY AvgCGPA DESC;
 
 -- HW12. [Medium] Show the female students whose department is in Block B: FirstName and DeptName.
 --       Tables: Departments, Students
-
+SELECT S.FirstName, D.DeptName
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode
+WHERE S.Gender = 'Female'
+AND D.Block = 'B';
 
 -- HW13. [Medium] Show each teacher's FirstName, Designation and the Block of their department, sorted by Block.
 --       Tables: Departments, Teachers
-
+SELECT T.FirstName, T.Designation, D.Block
+FROM Teachers T
+INNER JOIN Departments D
+ON T.DeptCode = D.DeptCode
+ORDER BY D.Block ASC;
 
 -- HW14. [Medium] How many students does each teacher mentor? Show the teacher's FirstName and MenteeCount,
 --       including teachers who mentor nobody (they should show 0), most first.
 --       Tables: Students, Teachers
-
+SELECT T.FirstName, COUNT(S.StudentId) AS MenteeCount
+FROM Teachers T
+LEFT JOIN Students S
+ON T.TeacherId = S.MentorId
+GROUP BY T.TeacherId, T.FirstName
+ORDER BY MenteeCount DESC;
 
 -- HW15. [Medium] For AIML students (DeptCode 'AIML'), show the student's FirstName, the DeptName and the mentor's
 --       FirstName (MentorName). Use three tables.
 --       Tables: Departments, Students, Teachers
-
+SELECT S.FirstName, D.DeptName, T.FirstName AS MentorName
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode
+LEFT JOIN Teachers T
+ON S.MentorId = T.TeacherId
+WHERE D.DeptCode = 'AIML';
 
 -- HW16. [Complex] Show the number of teachers in EVERY department (DeptCode and TeacherCount), including
 --       departments with no teachers, which must show 0.
 --       Tables: Departments, Teachers
-
+SELECT D.DeptCode, COUNT(T.TeacherId) AS TeacherCount
+FROM Departments D
+LEFT JOIN Teachers T
+ON D.DeptCode = T.DeptCode
+GROUP BY D.DeptCode;
 
 -- HW17. [Complex] Show each teacher's full name (TeacherName) and the full name of the person they report to
 --       (ReportsToName). The Principal reports to nobody but must still appear.
 --       (Hint: join the Teachers table to itself.)
 --       Table: Teachers
-
+SELECT T.FirstName + ' ' + T.LastName AS TeacherName, R.FirstName + ' ' + R.LastName AS ReportsToName
+FROM Teachers T
+LEFT JOIN Teachers R
+ON T.ReportsTo = R.TeacherId;
 
 -- HW18. [Complex] For each teacher who has people reporting to them, show their FirstName and how many people
 --       report to them (ReporteeCount), most first.
 --       Table: Teachers
-
+SELECT R.FirstName, COUNT(T.TeacherId) AS ReporteeCount
+FROM Teachers R
+INNER JOIN Teachers T
+ON R.TeacherId = T.ReportsTo
+GROUP BY R.TeacherId, R.FirstName
+ORDER BY ReporteeCount DESC;
 
 -- HW19. [Complex] Which departments, by name, have more than 25 students? Show DeptName and StudentCount.
 --       Tables: Departments, Students
-
+SELECT D.DeptName, COUNT(S.StudentId) AS StudentCount
+FROM Departments D
+INNER JOIN Students S
+ON D.DeptCode = S.DeptCode
+GROUP BY D.DeptName
+HAVING COUNT(S.StudentId) > 25;
 
 -- HW20. [Complex] Which mentors look after 2 or more Inactive students? Show the mentor's FirstName and
 --       InactiveCount, most first.
 --       Tables: Students, Teachers
-
+SELECT T.FirstName, COUNT(S.StudentId) AS InactiveCount
+FROM Teachers T
+INNER JOIN Students S
+ON T.TeacherId = S.MentorId
+WHERE S.Status = 'Inactive'
+GROUP BY T.TeacherId, T.FirstName
+HAVING COUNT(S.StudentId) >= 2
+ORDER BY InactiveCount DESC;
 
 -- HW21. [Complex] Show the top 5 students by CGPA with their DeptName and their mentor's FirstName (MentorName).
 --       If two students have the same CGPA, show the lower StudentId first.
 --       Tables: Departments, Students, Teachers
-
+SELECT TOP 5 S.FirstName, S.CGPA, D.DeptName, T.FirstName AS MentorName
+FROM Students S
+INNER JOIN Departments D
+ON S.DeptCode = D.DeptCode
+LEFT JOIN Teachers T
+ON S.MentorId = T.TeacherId
+ORDER BY S.CGPA DESC, S.StudentId ASC;
 
 -- HW22. [Complex] Show how many first-year students (AdmissionYear 2026) each department has (DeptCode and
 --       FirstYears), including departments with 0. Where must the 2026 condition go, and why?
 --       Tables: Departments, Students
-
+SELECT D.DeptCode, COUNT(S.StudentId) AS FirstYears
+FROM Departments D
+LEFT JOIN Students S
+ON D.DeptCode = S.DeptCode
+AND S.AdmissionYear = 2026
+GROUP BY D.DeptCode;
 
 -- HW23. [Complex] For each department that has teachers, show the DeptName and the teachers' first names in one
 --       line, A to Z (TeacherNames).
 --       Tables: Departments, Teachers
-
+SELECT D.DeptName, STRING_AGG(T.FirstName, ', ') WITHIN GROUP (ORDER BY T.FirstName ASC) AS TeacherNames
+FROM Departments D
+INNER JOIN Teachers T
+ON D.DeptCode = T.DeptCode
+GROUP BY D.DeptName;
 
 -- HW24. [Complex] Which teachers work in a department that has no students? Show the teacher's FirstName and DeptCode.
 --       Tables: Departments, Students, Teachers
-
+SELECT T.FirstName, T.DeptCode
+FROM Teachers T
+INNER JOIN Departments D
+ON T.DeptCode = D.DeptCode
+LEFT JOIN Students S
+ON D.DeptCode = S.DeptCode
+WHERE S.StudentId IS NULL;
 
 -- HW25. [Complex] Show the students whose mentor lives in the same city as the student: student FirstName,
 --       mentor FirstName (MentorName) and the City. (Hint: the ON clause can have two conditions.)
 --       Tables: Students, Teachers
+SELECT S.FirstName, T.FirstName AS MentorName, S.City
+FROM Students S
+INNER JOIN Teachers T
+ON S.MentorId = T.TeacherId
+AND S.City = T.City;
