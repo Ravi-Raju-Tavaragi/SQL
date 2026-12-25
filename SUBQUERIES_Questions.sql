@@ -74,12 +74,23 @@ where Exists (select * from Teachers T where T.ExperienceYears > 20 AND T.DeptId
 -- Q7. [Medium] Show every department's DeptName and how many students it has (StudentCount), using a
 --     subquery inside the SELECT list (no JOIN, no GROUP BY). Departments with no students must show 0.
 --     Tables: Departments, Students
+select * from Departments;
+select * from Students;
 
+SELECT D.DeptName, (SELECT COUNT(*) FROM Students S WHERE S.DeptId = D.DeptId) AS StudentCount
+FROM Departments D;
 
 -- Q8. [Medium] Find the second-highest teacher salary (SecondHighest) using MAX and a subquery.
 --     No TOP, no OFFSET.
 --     Table: Teachers
+select * from Teachers;
 
+SELECT MAX(Salary) AS SecondHighest FROM Teachers WHERE Salary < (SELECT MAX(Salary) FROM Teachers);
+
+SELECT MAX(Salary) AS ThirdHighest
+FROM Teachers
+WHERE Salary <
+(SELECT MAX(Salary) FROM Teachers WHERE Salary < (SELECT MAX(Salary) FROM Teachers));
 
 -- Q9. [Complex] Show the teachers who earn more than the average salary of their OWN department:
 --     FirstName, DeptId and Salary. (Hint: correlated subquery.) What happens to the teachers
