@@ -40,7 +40,8 @@ where DeptId IN (select DeptId from Departments where Block = 'A')
 -- Q4. [Simple] Show the FirstName of the students who have the same mentor as student 1001 (Faizan).
 --     Don't include Faizan himself.
 --     Table: Students
-
+select FirstName, MentorId from Students
+where MentorId IN (select MentorId from Students where MentorId = 114);
 
 -- Q5. [Medium] Which teachers are not mentoring any student? Show their FirstName.
 --     First try: WHERE TeacherId NOT IN (SELECT MentorId FROM Students)
@@ -83,7 +84,7 @@ FROM Departments D;
 -- Q8. [Medium] Find the second-highest teacher salary (SecondHighest) using MAX and a subquery.
 --     No TOP, no OFFSET.
 --     Table: Teachers
-select * from Teachers;
+select Salary from Teachers Order By Salary Desc;
 
 SELECT MAX(Salary) AS SecondHighest FROM Teachers WHERE Salary < (SELECT MAX(Salary) FROM Teachers);
 
@@ -161,7 +162,9 @@ WHERE StudentCount >
 --      Table: Teachers
 --SELECT T1.FirstName, T1.Salary FROM Teachers T1
 --WHERE 2 = (SELECT COUNT(DISTINCT T2.Salary) FROM Teachers T2 WHERE T2.Salary > T1.Salary);
-
+select FirstName, Salary from Teachers T1
+where 4 =
+(select count(Distinct Salary) from Teachers T2 where T2.Salary > T1.Salary);
 
 
 /* ---------------------------------------------------------------------
