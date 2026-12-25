@@ -8,7 +8,7 @@
    Write your query below each question.
    ===================================================================== */
 
-USE LMS;
+USE Practice;
 GO
 
 /* ---------------------------------------------------------------------
@@ -47,11 +47,28 @@ where DeptId IN (select DeptId from Departments where Block = 'A')
 --     Why does it return 0 rows? Fix it in two ways: with IS NOT NULL inside the subquery,
 --     and with NOT EXISTS.
 --     Tables: Students, Teachers
+select * from Students;
+select * from Teachers;
+
+select FirstName from Teachers
+where TeacherId not in (select MentorId from Students where MentorId IS NOT NULL);
+
+select distinct FirstName, TeacherId from Teachers
+where TeacherId not in(
+select distinct MentorId from Students where MentorId is not null);
+
+select distinct FirstName, TeacherId from Teachers T1
+where not exists (select * from Students S where S.MentorId = T1.TeacherId);
 
 
 -- Q6. [Medium] Which departments have at least one teacher with more than 20 years of experience?
 --     Show DeptCode and DeptName. Use EXISTS.
 --     Tables: Departments, Teachers
+select * from Departments;
+select * from Teachers;
+
+select DeptCode, DeptName from Departments D
+where Exists (select * from Teachers T where T.ExperienceYears > 20 AND T.DeptId = D.DeptId);
 
 
 -- Q7. [Medium] Show every department's DeptName and how many students it has (StudentCount), using a
