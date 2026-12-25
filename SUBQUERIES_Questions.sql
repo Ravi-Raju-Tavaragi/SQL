@@ -96,12 +96,22 @@ WHERE Salary <
 --     FirstName, DeptId and Salary. (Hint: correlated subquery.) What happens to the teachers
 --     who have no department?
 --     Table: Teachers
+SELECT T.FirstName, T.DeptId, T.Salary FROM Teachers T
+WHERE T.Salary > (SELECT AVG(Salary) FROM Teachers WHERE DeptId = T.DeptId);
+
 
 
 -- Q10. [Complex] Which departments have an average student CGPA higher than the college's overall average CGPA?
 --      Show DeptName and AvgCGPA, best first.
 --      Tables: Departments, Students
+select * from Departments;
+select * from Students;
 
+select D.DeptName, AVG(S.CGPA) as AvgCGPA from Departments D
+JOIN Students S on D.DeptId = S.DeptId
+group by D.DeptId, D.DeptName
+having AVG(S.CGPA) > (select AVG(CGPA) from Students)
+order by AvgCGPA desc;
 
 -- Q11. [Complex] Which departments have more students than the average department?
 --      Step 1: write a query that counts students per department.
@@ -109,12 +119,48 @@ WHERE Salary <
 --      Step 3: show DeptId and StudentCount for the departments above that average.
 --      (Count only departments that have students. Watch out for the INT average trap.)
 --      Table: Students
+select * from Students;
+
+select DeptID, count(*) As DeptCount from Students S
+group by DeptId
+Having count(*) > (
+select Avg(DeptCount) From (
+select DeptID, count(*) As DeptCount from Students S
+Group by DeptId) as Temp)
+
+SELECT
+    DeptId,
+    StudentCount
+FROM
+(
+    SELECT
+        DeptId,
+        COUNT(*) AS StudentCount
+    FROM Students
+    WHERE DeptId IS NOT NULL
+    GROUP BY DeptId
+) AS DepartmentCounts
+WHERE StudentCount >
+(
+    SELECT AVG(CAST(StudentCount AS DECIMAL(10,2)))
+    FROM
+    (
+        SELECT
+            DeptId,
+            COUNT(*) AS StudentCount
+        FROM Students
+        WHERE DeptId IS NOT NULL
+        GROUP BY DeptId
+    ) AS AverageCounts
+);
 
 
 -- Q12. [Complex] Find the teacher(s) with the 3rd-highest salary without TOP or OFFSET. For each teacher,
 --      count how many DISTINCT salaries are higher than theirs (correlated subquery).
 --      The 3rd highest has exactly 2 higher salaries. Show FirstName and Salary.
 --      Table: Teachers
+--SELECT T1.FirstName, T1.Salary FROM Teachers T1
+--WHERE 2 = (SELECT COUNT(DISTINCT T2.Salary) FROM Teachers T2 WHERE T2.Salary > T1.Salary);
 
 
 
