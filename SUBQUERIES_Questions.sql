@@ -337,51 +337,153 @@ WHERE Backlogs > (
 -- HW16. [Complex] Show the students whose CGPA is higher than the average CGPA of their OWN department:
 --       FirstName, DeptId and CGPA.
 --       Table: Students
-
+SELECT
+    FirstName,
+    DeptId,
+    CGPA
+FROM Students S1
+WHERE CGPA > (
+    SELECT AVG(CGPA)
+    FROM Students S2
+    WHERE S2.DeptId = S1.DeptId
+);
 
 -- HW17. [Complex] Show the topper(s) of each department: FirstName, DeptId and CGPA of the students whose CGPA is
 --       the highest in their own department.
 --       Table: Students
-
+SELECT
+    FirstName,
+    DeptId,
+    CGPA
+FROM Students S1
+WHERE CGPA = (
+    SELECT MAX(CGPA)
+    FROM Students S2
+    WHERE S2.DeptId = S1.DeptId
+);
 
 -- HW18. [Complex] Show every teacher's FirstName, Salary and the average salary of their own department
 --       (DeptAvgSalary), using a correlated subquery in the SELECT list.
 --       What do the teachers with no department show, and why?
 --       Table: Teachers
-
+SELECT
+    FirstName,
+    Salary,
+    (
+        SELECT AVG(Salary)
+        FROM Teachers T2
+        WHERE T2.DeptId = T1.DeptId
+    ) AS DeptAvgSalary
+FROM Teachers T1;
 
 -- HW19. [Complex] Which departments pay their teachers more on average than the college-wide average teacher salary?
 --       Show DeptId and AvgSalary.
 --       Table: Teachers
-
+SELECT
+    DeptId,
+    AVG(Salary) AS AvgSalary
+FROM Teachers
+GROUP BY DeptId
+HAVING AVG(Salary) > (
+    SELECT AVG(Salary)
+    FROM Teachers
+);
 
 -- HW20. [Complex] Which department has the most students? Show DeptId and StudentCount, without TOP or ORDER BY.
 --       (Hint: compare COUNT(*) with the MAX of the per-department counts from a derived table.)
 --       Table: Students
-
+SELECT
+    DeptId,
+    COUNT(*) AS StudentCount
+FROM Students
+GROUP BY DeptId
+HAVING COUNT(*) = (
+    SELECT MAX(StudentCount)
+    FROM (
+        SELECT COUNT(*) AS StudentCount
+        FROM Students
+        GROUP BY DeptId
+    ) AS DepartmentCounts
+);
 
 -- HW21. [Complex] Find the student(s) with the 2nd-highest CGPA using the 'count the higher values' method
 --       (correlated subquery with COUNT(DISTINCT ...)). Show FirstName and CGPA.
 --       Table: Students
-
+SELECT
+    FirstName,
+    CGPA
+FROM Students S1
+WHERE CGPA IS NOT NULL
+AND 1 = (
+    SELECT COUNT(DISTINCT S2.CGPA)
+    FROM Students S2
+    WHERE S2.CGPA > S1.CGPA
+);
 
 -- HW22. [Complex] Which teachers have nobody reporting to them? Show FirstName and Designation.
 --       First try NOT IN (SELECT ReportsTo FROM Teachers) and explain the result. Then fix it.
 --       Table: Teachers
-
+SELECT
+    T1.FirstName,
+    T1.Designation
+FROM Teachers T1
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Teachers T2
+    WHERE T2.ReportsTo = T1.TeacherId
+);
 
 -- HW23. [Complex] Show the FirstName and CGPA of the students whose CGPA is higher than EVERY student in the
 --       ECE department, using > ALL. Run it first as it is. Why do you get no rows?
 --       (Hint: some ECE students have no CGPA yet.) Then fix it.
 --       Tables: Departments, Students
-
+SELECT FirstName, CGPA
+FROM Students
+WHERE CGPA IS NOT NULL
+AND CGPA > ALL (
+    SELECT S.CGPA
+    FROM Students S
+    WHERE S.DeptId = (
+        SELECT DeptId
+        FROM Departments
+        WHERE DeptName = 'ECE'
+    )
+    AND S.CGPA IS NOT NULL
+);
 
 -- HW24. [Complex] Show every department's DeptName with its number of students (StudentCount) and number of
 --       teachers (TeacherCount) in one row, including 0s. Use two subqueries in the SELECT list.
 --       Why is this safer than joining Departments to both Students and Teachers?
 --       Tables: Departments, Students, Teachers
+SELECT
+    D.DeptName,
 
+    (
+        SELECT COUNT(*)
+        FROM Students S
+        WHERE S.DeptId = D.DeptId
+    ) AS StudentCount,
+
+    (
+        SELECT COUNT(*)
+        FROM Teachers T
+        WHERE T.DeptId = D.DeptId
+    ) AS TeacherCount
+
+FROM Departments D;
 
 -- HW25. [Complex] Find the students who share their CGPA with at least one other student.
 --       Show FirstName and CGPA, sorted by CGPA (highest first). Use EXISTS.
 --       Table: Students
+SELECT
+    S1.FirstName,
+    S1.CGPA
+FROM Students S1
+WHERE S1.CGPA IS NOT NULL
+AND EXISTS (
+    SELECT 1
+    FROM Students S2
+    WHERE S2.CGPA = S1.CGPA
+    AND S2.StudentId <> S1.StudentId
+)
+ORDER BY CGPA DESC;
