@@ -174,25 +174,53 @@ where 4 =
 -- HW1. [Simple] Show the FirstName and ExperienceYears of the teachers whose experience is above the average
 --      experience of all teachers.
 --      Table: Teachers
-
+SELECT FirstName, ExperienceYears
+FROM Teachers
+WHERE ExperienceYears > (
+    SELECT AVG(ExperienceYears)
+    FROM Teachers
+);
 
 -- HW2. [Simple] Show the FirstName and LastName of the students in the 'Civil Engineering' department.
 --      Find the DeptId with a subquery (no JOIN).
 --      Tables: Departments, Students
-
+SELECT FirstName, LastName
+FROM Students
+WHERE DeptId = (
+    SELECT DeptId
+    FROM Departments
+    WHERE DeptName = 'Civil Engineering'
+);
 
 -- HW3. [Simple] Who is the lowest-paid teacher? Show FirstName and Salary. No TOP, no ORDER BY.
 --      Table: Teachers
-
+SELECT FirstName, Salary
+FROM Teachers
+WHERE Salary = (
+    SELECT MIN(Salary)
+    FROM Teachers
+);
 
 -- HW4. [Simple] Show the FirstName of the students whose mentor's Designation is 'Professor'.
 --      Use IN with a subquery on Teachers.
 --      Tables: Students, Teachers
-
+SELECT FirstName
+FROM Students
+WHERE MentorId IN (
+    SELECT TeacherId
+    FROM Teachers
+    WHERE Designation = 'Professor'
+);
 
 -- HW5. [Simple] Show the FirstName and LastName of the students admitted in the same year as student 1001.
 --      Table: Students
-
+SELECT FirstName, LastName
+FROM Students
+WHERE AdmissionYear = (
+    SELECT AdmissionYear
+    FROM Students
+    WHERE StudentId = 1001
+);
 
 -- HW6. [Medium] Which departments have no teachers at all? Show DeptCode and DeptName. Use NOT EXISTS.
 --      Tables: Departments, Teachers
