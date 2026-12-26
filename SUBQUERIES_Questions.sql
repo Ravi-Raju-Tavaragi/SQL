@@ -224,48 +224,115 @@ WHERE AdmissionYear = (
 
 -- HW6. [Medium] Which departments have no teachers at all? Show DeptCode and DeptName. Use NOT EXISTS.
 --      Tables: Departments, Teachers
-
+SELECT DeptCode, DeptName
+FROM Departments D
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Teachers T
+    WHERE T.DeptId = D.DeptId
+);
 
 -- HW7. [Medium] Which departments have no students? Show DeptCode and DeptName, using NOT IN.
 --      Is NOT IN safe here? Check whether Students.DeptId can be NULL.
 --      Tables: Departments, Students
-
+SELECT DeptCode, DeptName
+FROM Departments
+WHERE DeptId NOT IN (
+    SELECT DeptId
+    FROM Students
+    WHERE DeptId IS NOT NULL
+);
 
 -- HW8. [Medium] Show the FirstName and Designation of the teachers who mentor at least one Inactive student.
 --      Tables: Students, Teachers
-
+SELECT FirstName, Designation
+FROM Teachers
+WHERE TeacherId IN (
+    SELECT MentorId
+    FROM Students
+    WHERE Status = 'Inactive'
+);
 
 -- HW9. [Medium] Find the second-lowest teacher salary (SecondLowest) using MIN and a subquery.
 --      Table: Teachers
-
+SELECT MIN(Salary) AS SecondLowest
+FROM Teachers
+WHERE Salary > (
+    SELECT MIN(Salary)
+    FROM Teachers
+);
 
 -- HW10. [Medium] Show every teacher's FirstName and how many students they mentor (MenteeCount), using a
 --       subquery in the SELECT list. Teachers who mentor nobody must show 0.
 --       Tables: Students, Teachers
-
+SELECT
+    FirstName,
+    (
+        SELECT COUNT(*)
+        FROM Students S
+        WHERE S.MentorId = T.TeacherId
+    ) AS MenteeCount
+FROM Teachers T;
 
 -- HW11. [Medium] Show the FirstName of the students who are in the same department AND the same admission year
 --       as student 1001. Don't include student 1001.
 --       Table: Students
-
+SELECT FirstName
+FROM Students
+WHERE DeptId = (
+    SELECT DeptId
+    FROM Students
+    WHERE StudentId = 1001
+)
+AND AdmissionYear = (
+    SELECT AdmissionYear
+    FROM Students
+    WHERE StudentId = 1001
+)
+AND StudentId <> 1001;
 
 -- HW12. [Medium] Which teachers earn more than Lakshmi? Show FirstName and Salary.
 --       Table: Teachers
-
+SELECT FirstName, Salary
+FROM Teachers
+WHERE Salary > (
+    SELECT Salary
+    FROM Teachers
+    WHERE FirstName = 'Lakshmi'
+);
 
 -- HW13. [Medium] Show each student's FirstName, CGPA and how far their CGPA is from the overall average CGPA
 --       (DiffFromAvg). Only students who have a CGPA.
 --       Table: Students
-
+SELECT
+    FirstName,
+    CGPA,
+    CGPA - (
+        SELECT AVG(CGPA)
+        FROM Students
+    ) AS DiffFromAvg
+FROM Students
+WHERE CGPA IS NOT NULL;
 
 -- HW14. [Medium] Which departments were established before the AIML department? Show DeptCode and EstablishedYear.
 --       Table: Departments
-
+SELECT DeptCode, EstablishedYear
+FROM Departments
+WHERE EstablishedYear < (
+    SELECT EstablishedYear
+    FROM Departments
+    WHERE DeptName = 'AIML'
+);
 
 -- HW15. [Medium] Show the FirstName and Backlogs of the students who have more backlogs than the average.
 --       Backlogs is a whole-number column: remember the AVG trap.
 --       Table: Students
-
+SELECT FirstName, Backlogs
+FROM Students
+WHERE Backlogs > (
+    SELECT AVG(CAST(Backlogs AS DECIMAL(10,2)))
+    FROM Students
+);
 
 -- HW16. [Complex] Show the students whose CGPA is higher than the average CGPA of their OWN department:
 --       FirstName, DeptId and CGPA.
