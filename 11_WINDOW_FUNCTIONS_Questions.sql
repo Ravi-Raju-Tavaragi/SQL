@@ -141,7 +141,7 @@ select FirstName, ExperienceYears,
 DENSE_RANK() over(order by ExperienceYears desc)rank
 from Teachers)
 select * from Teacher_Exp
-where rank = 3;
+where rank = 10;
 
 
 
