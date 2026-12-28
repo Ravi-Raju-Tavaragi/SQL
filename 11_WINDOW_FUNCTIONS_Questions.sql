@@ -68,43 +68,80 @@ from Teachers
 select FirstName, Salary, DeptId,
 DENSE_RANK() over(partition by DeptId Order by Salary desc)
 from Teachers
+WHERE DeptId is Not Null
 
 -- Q7. [Medium] Show DeptCode and EstablishedYear for all departments, oldest first, with ROW_NUMBER,
 --     RANK and DENSE_RANK side by side (RowNum, Rnk, DenseRnk).
 --     Three departments started in 1998. What does each function give EEE (1999)?
 --     Table: Departments
-
+select DeptCode, EstablishedYear,
+RANK() over(order by EstablishedYear Asc)Rnk,
+Row_Number() over(order by EstablishedYear Asc)RowNum,
+DENSE_RANK() over(order by EstablishedYear Asc)DenseRnk
+from Departments
 
 
 -- Q8. [Medium] For the ECE teachers (DeptId 3), sorted by salary from highest to lowest, show FirstName,
 --     Salary and the next lower salary (NextSalary). Use LEAD.
 --     Table: Teachers
+select FirstName, Salary, 
+LEAD(Salary) over(order by Salary desc)
+from Teachers
+where DeptId = 3
+order by Salary desc
 
 
 
 -- Q9. [Medium] Take only the teachers whose Designation is 'Professor', highest salary first.
 --     How much less does each one earn than the professor just above? Show FirstName, Salary and Gap.
---     Table: Teachers
+--     Table: 
+select * from Teachers;
 
+select FirstName, Salary,
+LAG(Salary) over(order by Salary asc),
+Salary -  LAG(Salary) over(order by Salary asc)gap
+from Teachers
+where Designation = 'Professor'
+
+select FirstName, Salary,
+Lead(Salary) over(order by Salary Desc),
+Salary -  Lead(Salary) over(order by Salary Desc)gap
+from Teachers
+where Designation = 'Professor'
 
 
 -- Q10. [Medium] Show each teacher's FirstName, DeptId, Salary and the total salary of their department
 --      (DeptTotal). Leave out teachers with no department.
 --      Why can't GROUP BY DeptId give this result on its own?
 --      Table: Teachers
+select FirstName, Salary, 
+LEAD(Salary) over(order by Salary desc)
+from Teachers
 
 
 
 -- Q11. [Medium] For the ME teachers (DeptId 5), show FirstName, JoiningDate, Salary and a running total
 --      of salary in joining order (RunningTotal).
 --      Table: Teachers
-
+select FirstName, JoiningDate, Salary,
+sum(Salary) over()overallsalary,
+sum(Salary) over(order by JoiningDate asc)RunningTotal
+from Teachers
+where DeptId = 5
+order by JoiningDate asc
 
 
 -- Q12. [Medium] Which teachers have the 3rd-highest experience? Show FirstName and ExperienceYears.
 --      Use DENSE_RANK inside a CTE. Two teachers should appear.
 --      What goes wrong if you use ROW_NUMBER instead?
 --      Table: Teachers
+
+with Teacher_Exp as(
+select FirstName, ExperienceYears,
+DENSE_RANK() over(order by ExperienceYears desc)rank
+from Teachers)
+select * from Teacher_Exp
+where rank = 3;
 
 
 
