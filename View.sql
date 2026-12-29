@@ -27,3 +27,6 @@ LEFT JOIN Departments D
     ON S.DeptId = D.DeptId
 LEFT JOIN Teachers T
     ON S.MentorId = T.TeacherId;
+
+
+select * from vw_StudentDetails1
