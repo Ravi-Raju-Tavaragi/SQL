@@ -153,7 +153,15 @@ where rank = 10;
 --     If two teachers tie, both must appear. Show DeptCode, FirstName, Salary and SalaryRank.
 --     Why does DS show only one teacher?
 --     Tables: Departments, Teachers
-
+WITH TeacherRank AS 
+(SELECT D.DeptCode,  T.FirstName, T.Salary,
+DENSE_RANK() OVER (PARTITION BY T.DeptId ORDER BY T.Salary DESC) AS SalaryRank
+FROM Teachers T
+INNER JOIN Departments D ON T.DeptId = D.DeptId)
+SELECT DeptCode, FirstName, Salary, SalaryRank
+FROM TeacherRank
+WHERE SalaryRank <= 2
+ORDER BY DeptCode, SalaryRank;
 
 
 -- C2. [Complex] In joining order, when did the college go the longest without hiring a teacher?
@@ -191,61 +199,121 @@ where rank = 10;
 -- HW1. [Simple] Give every student a serial number in alphabetical order of FirstName, then LastName,
 --      then StudentId. Show SerialNo, FirstName and LastName.
 --      Table: Students
-
+SELECT ROW_NUMBER() OVER (ORDER BY FirstName, LastName, StudentId ) AS SerialNo, FirstName, LastName
+FROM Students;
 
 
 -- HW2. [Simple] Rank the students by CGPA, highest first, using RANK. Show FirstName, CGPA and CgpaRank.
 --      Leave out students with no CGPA.
 --      Table: Students
-
+SELECT
+    FirstName,
+    CGPA,
+    RANK() OVER
+    (
+        ORDER BY CGPA DESC
+    ) AS CgpaRank
+FROM Students
+WHERE CGPA IS NOT NULL;
 
 
 -- HW3. [Simple] Rank all teachers by salary, highest first, using DENSE_RANK.
 --      Show FirstName, Salary and SalaryRank. Which two teachers share a rank?
 --      Table: Teachers
-
+SELECT
+    FirstName,
+    Salary,
+    DENSE_RANK() OVER
+    (
+        ORDER BY Salary DESC
+    ) AS SalaryRank
+FROM Teachers;
 
 
 -- HW4. [Simple] Number the Assistant Professors from most to least experienced. If two have the same
 --      experience, the lower TeacherId comes first. Show FirstName, ExperienceYears and RowNum.
 --      Table: Teachers
-
+SELECT
+    FirstName,
+    ExperienceYears,
+    ROW_NUMBER() OVER
+    (
+        ORDER BY ExperienceYears DESC, TeacherId ASC
+    ) AS RowNum
+FROM Teachers
+WHERE Designation = 'Assistant Professor';
 
 
 -- HW5. [Simple] Sort the teachers by salary, lowest first. Show FirstName, Salary and the salary of the
 --      teacher just before them in that order (PrevSalary).
 --      Table: Teachers
-
+SELECT
+    FirstName,
+    Salary,
+    LAG(Salary) OVER
+    (
+        ORDER BY Salary ASC
+    ) AS PrevSalary
+FROM Teachers;
 
 
 -- HW6. [Simple] For each teacher, show FirstName, JoiningDate and the name of the teacher who joined
 --      just after them (JoinedAfter). Use LEAD.
 --      Table: Teachers
-
+SELECT
+    FirstName,
+    JoiningDate,
+    LEAD(FirstName) OVER
+    (
+        ORDER BY JoiningDate ASC
+    ) AS JoinedAfter
+FROM Teachers;
 
 
 -- HW7. [Simple] Sort the departments by EstablishedYear, then DeptId. Show DeptCode, EstablishedYear and
 --      the DeptCode of the next department in that order (NextDept).
 --      Table: Departments
-
+SELECT
+    DeptCode,
+    EstablishedYear,
+    LEAD(DeptCode) OVER
+    (
+        ORDER BY EstablishedYear ASC, DeptId ASC
+    ) AS NextDept
+FROM Departments;
 
 
 -- HW8. [Simple] Show each teacher's FirstName and Salary, with the highest salary in the college
 --      beside each one (HighestSalary).
 --      Table: Teachers
-
+SELECT
+    FirstName,
+    Salary,
+    MAX(Salary) OVER() AS HighestSalary
+FROM Teachers;
 
 
 -- HW9. [Simple] Show each student's FirstName and City, and how many students come from the same city
 --      (CityCount). Every student must stay in the result.
 --      Table: Students
-
+SELECT
+    FirstName,
+    City,
+    COUNT(*) OVER
+    (
+        PARTITION BY City
+    ) AS CityCount
+FROM Students;
 
 
 -- HW10. [Simple] Show each student's FirstName and FeesPaid, with the total fees paid by all students
 --       beside each one (TotalFees).
 --       Table: Students
-
+SELECT
+    FirstName,
+    FeesPaid,
+    SUM(FeesPaid) OVER() AS TotalFees
+FROM Students;
 
 
 -- HW11. [Medium] Number the students inside each department by CGPA, highest first. If two have the same
