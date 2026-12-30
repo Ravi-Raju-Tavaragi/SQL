@@ -1,5 +1,4 @@
 --Stored Procedures
-
 create Procedure sp_InsertDepartment
 (
 @DeptId int,
@@ -14,10 +13,7 @@ insert into Departments
 values(@DeptId, @DeptCode, @DeptName, @Block, @EstablishYear)
 End
 
-
-
 select * from Departments;
-
 
 EXEC sp_InsertDepartment 10, 'PEC', 'Power Electronics', 'B', 2026;
 
