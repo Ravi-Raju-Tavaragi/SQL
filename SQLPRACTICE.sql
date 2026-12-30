@@ -44,15 +44,60 @@ INNER JOIN Departments D
     ON S.DeptId = D.DeptId;
 
 --6.	Who is the highest-paid teacher in the college? If several earn the same amount, show all of them.
-
+SELECT
+    FirstName,
+    LastName,
+    Salary
+FROM Teachers
+WHERE Salary = (
+    SELECT MAX(Salary)
+    FROM Teachers
+);
 
 --7.	Show each teacher’s name, their salary, the average salary of their department, and the difference between the two.
-
+SELECT
+    T.FirstName + ' ' + T.LastName AS TeacherName,
+    T.Salary,
+    D.DeptName,
+    AVG(T.Salary) OVER (
+        PARTITION BY T.DeptId
+    ) AS DepartmentAvgSalary,
+    T.Salary - AVG(T.Salary) OVER (
+        PARTITION BY T.DeptId
+    ) AS SalaryDifference
+FROM Teachers T
+INNER JOIN Departments D
+    ON T.DeptId = D.DeptId;
 
 --8.	Which students have a CGPA higher than the average of their own department?
-
+SELECT
+    S.FirstName,
+    S.LastName,
+    S.CGPA,
+    S.DeptId
+FROM Students S
+WHERE S.CGPA > (
+    SELECT AVG(S2.CGPA)
+    FROM Students S2
+    WHERE S2.DeptId = S.DeptId
+);
 
 --9.	Which cities are home to more than 10 students?
-
+SELECT
+    City,
+    COUNT(*) AS StudentCount
+FROM Students
+GROUP BY City
+HAVING COUNT(*) > 10;
 
 --10.	Which teachers do not mentor any student?
+SELECT
+    T.TeacherId,
+    T.FirstName,
+    T.LastName
+FROM Teachers T
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Students S
+    WHERE S.MentorId = T.TeacherId
+);
