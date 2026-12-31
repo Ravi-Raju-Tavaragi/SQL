@@ -1,0 +1,26 @@
+{
+  "type": "Compass Connections",
+  "version": {
+    "$numberInt": "1"
+  },
+  "connections": [
+    {
+      "id": "6105b36f-c066-4dd1-a034-d3d27115d9c9",
+      "lastUsed": {
+        "$date": {
+          "$numberLong": "1798730571456"
+        }
+      },
+      "favorite": {
+        "name": "Local Mangodb"
+      },
+      "savedConnectionType": "recent",
+      "connectionOptions": {
+        "connectionString": "mongodb://localhost:27017/",
+        "oidc": {}
+      }
+    }
+  ],
+  "folders": [],
+  "folderAssignments": {}
+}
